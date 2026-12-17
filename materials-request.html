@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Materials Request Form</title>
+<script>/* Paste your Apps Script Web App URL between the quotes to connect every device automatically */window.MR_CONFIG={apiUrl:"https://script.google.com/macros/s/AKfycbzGK4VhmpIPy8eW-Bvy5_oUA2SGqrif-NK2JlbAeJ6XMs0XdTHwvztLYFuKgE94Od4q4A/exec"};</script>
+<meta name="theme-color" content="#084f70">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Materials">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ===== Theme tokens (light + dark) ===== */
+:root{--bg:#e8f4f8;--surface:#fff;--text:#0b2a3a;--muted:#4a6676;--primary:#0b6e99;--primary-dark:#084f70;--accent:#b8692f;--border:#b9d3df;--field:#f6fbfd;--ok-bg:#e1f6ea;--ok:#0d5c2e;--err:#b3261e;--late:#fff1e0;--focus:#ff9f1c;--shadow:0 8px 24px rgba(11,70,100,.15);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#071e2b;--surface:#0f2f42;--text:#e6f3f9;--muted:#9bbccb;--primary:#3db4e6;--primary-dark:#1d8fc2;--accent:#e29254;--border:#25506a;--field:#0b2636;--ok-bg:#103d2a;--ok:#8fe3b3;--err:#ff8a80;--late:#3a2a14;--shadow:0 8px 24px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#071e2b;--surface:#0f2f42;--text:#e6f3f9;--muted:#9bbccb;--primary:#3db4e6;--primary-dark:#1d8fc2;--accent:#e29254;--border:#25506a;--field:#0b2636;--ok-bg:#103d2a;--ok:#8fe3b3;--err:#ff8a80;--late:#3a2a14;--shadow:0 8px 24px rgba(0,0,0,.4)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5}
+.skip{position:absolute;left:-999px;top:0;background:var(--primary);color:#fff;padding:.6rem 1rem;z-index:20}.skip:focus{left:8px;top:8px}
+.container{max-width:1000px;margin:0 auto;padding:1rem}
+/* Header */
+.banner{background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border-radius:16px 16px 0 0;padding:1.2rem 1.4rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.banner svg{flex:none;width:56px;height:56px}.banner h1{margin:0;font-size:clamp(1.3rem,4.5vw,1.9rem);line-height:1.15}.banner p{margin:.2rem 0 0;opacity:.92;font-size:.9rem}
+.who{margin-left:auto;display:flex;flex-direction:column;gap:.3rem;font-size:.85rem}.who select{min-height:38px;padding:.3rem .5rem}
+.pipe{height:14px;background:repeating-linear-gradient(90deg,var(--accent) 0 46px,#8a4a1c 46px 52px)}
+.card{background:var(--surface);padding:1.3rem;border-radius:0 0 16px 16px;box-shadow:var(--shadow)}
+/* Form */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem 1.1rem}.field{display:flex;flex-direction:column}.full{grid-column:1/-1}
+label,legend{font-weight:600;margin-bottom:.3rem}legend{padding:0}.req{color:var(--err)}.hint{font-size:.82rem;color:var(--muted);margin-top:.2rem}
+input,textarea,select{font:inherit;color:var(--text);background:var(--field);border:2px solid var(--border);border-radius:10px;padding:.6rem .7rem;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[aria-invalid="true"]{border-color:var(--err)}.error{color:var(--err);font-size:.85rem;min-height:1.1em}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.item{border:2px solid var(--border);border-left:6px solid var(--accent);border-radius:12px;padding:.9rem;margin-bottom:.8rem}
+.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}.item-grid{display:grid;grid-template-columns:2fr 1fr;gap:.8rem}.wide{grid-column:1/-1}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:.8rem 1.2rem;cursor:pointer;min-height:46px}
+.submit{flex:1 1 220px;background:var(--primary-dark);color:#fff;font-size:1.1rem;box-shadow:0 4px 0 rgba(0,0,0,.25)}.submit:hover{background:var(--primary)}
+.btn{background:var(--primary-dark);color:#fff;padding:.6rem 1rem}.alt,.rm,.sm{background:transparent;color:var(--text);border:2px solid var(--border)}.rm{color:var(--err);min-height:38px;padding:.3rem .7rem}.rm[hidden]{display:none}
+.sm{min-height:34px;padding:.2rem .5rem;font-size:.85rem}.sm.arm{background:var(--err);color:#fff}
+.actions,.bar{display:flex;gap:.7rem;flex-wrap:wrap}.actions{margin-top:1.2rem}.bar{margin-top:.8rem}
+.confirm{margin-top:1rem;padding:1rem;border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:600;display:none}.confirm.show{display:block}.confirm a{color:inherit;font-weight:700;text-decoration:underline}
+#toast{min-height:1.3em;margin-top:.6rem;font-weight:600;color:var(--ok)}
+.gate{border:2px solid var(--accent);border-radius:12px;padding:1rem;margin-bottom:1rem}.gate .bar{margin-top:.5rem}
+.who .sm{color:#fff;border-color:#fff}a.btn{display:inline-flex;align-items:center;border-radius:12px;font-weight:700;text-decoration:none;min-height:46px}h3{font-size:1rem;margin:1rem 0 .4rem}
+/* Lists */
+section.blk{margin-top:1.4rem}h2{font-size:1.15rem;margin:0 0 .6rem}
+.stats{display:flex;gap:.5rem;flex-wrap:wrap}.chip{background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:.25rem .8rem;font-weight:600;font-size:.9rem}.chip.warn{border-color:var(--accent);color:var(--accent)}
+.toolbar{display:flex;gap:.8rem;flex-wrap:wrap;margin:.8rem 0}.toolbar .field{flex:1 1 160px}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:.9rem}th,td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--primary-dark);color:#fff;white-space:nowrap}tr:last-child td{border-bottom:0}tr.late td{background:var(--late)}
+td select,td input{min-height:36px;padding:.2rem .4rem;width:auto;max-width:150px}td input.w{max-width:200px}
+.empty{padding:1rem;color:var(--muted)}.urgent{color:var(--err);font-weight:700}.flag{font-weight:700}
+#repText{display:none;margin-top:.6rem;font-family:monospace;font-size:.85rem;min-height:110px}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin:1.2rem 0 .5rem}
+@media (max-width:620px){.grid,.item-grid{grid-template-columns:1fr}.card{padding:1rem}.who{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#form">Skip to form</a>
+<main class="container">
+<header class="banner">
+  <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 4C32 4 12 26 12 40a20 20 0 0 0 40 0C52 26 32 4 32 4z" fill="#bfe8fa" stroke="#fff" stroke-width="2"/><circle cx="32" cy="38" r="9" fill="#b8692f"/><circle cx="32" cy="38" r="4" fill="#bfe8fa"/></svg>
+  <div><h1>Materials Request Form</h1><p>Hydraulics &amp; Plumbing · Technicians and Foremen</p></div>
+  <div class="who"><span id="mode"></span><button type="button" class="sm" id="instBtn">📲 Add to home screen</button></div>
+</header>
+<div class="pipe" aria-hidden="true"></div>
+
+<section class="card">
+<div id="conn" class="gate" hidden>
+<strong>⚙️ Connect to your Google Sheet</strong>
+<p class="hint" style="margin:.4rem 0">Not connected yet, so requests are saved on this device only. Paste the Web App URL from your Apps Script deployment.</p>
+<div class="bar"><input id="apiUrl" aria-label="Web App URL" placeholder="https://script.google.com/macros/s/…/exec" style="max-width:520px"><button type="button" class="btn" id="saveApi">Save and connect</button></div>
+<div class="error" id="connMsg" role="alert"></div>
+</div>
+<!-- Easy access: add to home screen, copy link, QR code -->
+<div id="inst" class="gate" hidden role="group" aria-labelledby="it">
+<strong id="it">📲 Add this form to your phone or computer</strong>
+<p id="steps" style="margin:.5rem 0"></p>
+<div class="bar"><button type="button" class="btn" id="dsk" hidden>Install as app</button><button type="button" class="alt btn" id="cp">📋 Copy link</button><a class="alt btn" id="wa" href="#" target="_blank" rel="noopener">Send link on WhatsApp</a><button type="button" class="alt btn" id="icl">Close</button></div>
+<div id="qr" style="background:#fff;padding:8px;display:inline-block;border-radius:8px;margin-top:.7rem"></div>
+<div class="hint">Scan with a phone camera to open the form.</div>
+<div class="hint" id="imsg" role="status" aria-live="polite"></div>
+</div>
+<p class="hint" id="reqHint" style="margin-top:0">Fields marked <span class="req" aria-hidden="true">*</span> are required.</p>
+<form id="form" novalidate>
+<div class="grid">
+  <div class="field"><label for="by">Requested by <span class="req" aria-hidden="true">*</span></label><input id="by" autocomplete="name" aria-describedby="by-e"><div class="error" id="by-e"></div></div>
+  <div class="field"><label for="date">Requested Date <span class="req" aria-hidden="true">*</span></label><input type="date" id="date" aria-describedby="date-e"><div class="error" id="date-e"></div></div>
+  <div class="field"><label for="sr">SR <span class="req" aria-hidden="true">*</span></label><input id="sr" inputmode="numeric" autocomplete="off" aria-describedby="sr-e"><div class="error" id="sr-e"></div></div>
+  <div class="field"><label for="wo">WO (Work Order) <span class="req" aria-hidden="true">*</span></label><input id="wo" list="wos" autocomplete="off" aria-describedby="wo-h wo-e"><div class="hint" id="wo-h"></div><div class="error" id="wo-e"></div></div>
+  <div class="field"><label for="loc">Location</label><input id="loc" autocomplete="off" placeholder="Villa, building, plant room…"></div>
+  <div class="field"><label for="asset">Asset Description</label><input id="asset" autocomplete="off" placeholder="Pump, tank, chiller…"></div>
+  <div class="field"><label for="prio">Priority</label><select id="prio"><option value="normal">Normal</option><option value="urgent">🔴 Urgent</option></select></div>
+  <fieldset class="full"><legend>🏷️ Needed Items <span class="req" aria-hidden="true">*</span></legend><div id="quick" class="bar" role="group" aria-label="Frequently requested items"></div><div id="items"></div><button type="button" class="alt" id="addItem">➕ Add another item</button><div class="hint">Pick a known code and its description fills in.</div></fieldset>
+</div>
+<div class="actions"><button type="submit" class="submit">💧 Submit Request</button><button type="reset" class="alt">Clear form</button></div>
+<div id="confirm" class="confirm" role="status" aria-live="polite" tabindex="-1"></div>
+</form>
+<datalist id="wos"></datalist><datalist id="codes"></datalist>
+</section>
+
+<!-- Supervisor monitor: read-only overview plus passcode settings -->
+<section class="blk" id="mon" aria-labelledby="mt">
+<h2 id="mt">Overview</h2>
+<div class="stats" id="mstats"></div>
+<h3>Oldest open items</h3>
+<div class="scroll" role="region" aria-label="Oldest open items" tabindex="0"><div id="ovE" class="empty">No open items.</div><table id="ovT" hidden style="min-width:640px"><thead><tr><th>WO</th><th>Item code</th><th>Description</th><th>Qty</th><th>By</th><th>Age</th><th>Status</th></tr></thead><tbody id="ov"></tbody></table></div>
+<h3>By requester</h3>
+<div class="scroll" role="region" aria-label="Requests by person" tabindex="0"><table id="ppT" hidden style="min-width:420px"><thead><tr><th>Requested by</th><th>Items</th><th>Open</th><th>Done</th></tr></thead><tbody id="pp"></tbody></table></div>
+</section>
+
+<section class="blk" aria-labelledby="lt">
+<h2 id="lt">Submitted requests</h2>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="toolbar">
+  <div class="field"><label for="fQ">Search</label><input type="search" id="fQ" placeholder="WO, item, asset, person…"></div>
+  <div class="field"><label for="fMonth">Month</label><select id="fMonth"><option value="">All months</option></select></div>
+  <div class="field"><label for="fStatus">Status</label><select id="fStatus"><option value="">All</option><option value="open">Open (pending + ordered)</option><option value="pending">⏳ Pending</option><option value="ordered">🛒 Ordered</option><option value="issued">📤 Issued</option><option value="done">✅ Done</option></select></div>
+</div>
+<div class="scroll" role="region" aria-label="Submitted requests" tabindex="0">
+<div id="empty" class="empty">No requests yet.</div>
+<table id="table" hidden><thead><tr><th>WO</th><th>SR</th><th>Item code</th><th>Description</th><th>Qty</th><th>Location</th><th>Asset</th><th>By</th><th>Date</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<p class="hint">Open items older than 7 days are highlighted. Only a Foreman / Storekeeper can change status, edit or delete.</p>
+</section>
+
+<section class="blk" aria-labelledby="repTitle">
+<h2 id="repTitle">Items requested</h2>
+<div class="scroll" role="region" aria-label="Item summary" tabindex="0">
+<div id="repEmpty" class="empty">Nothing to show for this selection.</div>
+<table id="repTable" hidden style="min-width:760px"><thead><tr><th>Item code</th><th>Description</th><th>Total</th><th>Open</th><th>Issued/Done</th><th>Stock on hand</th><th>Reorder level</th><th>Flag</th></tr></thead><tbody id="repRows"></tbody></table>
+</div>
+<div class="bar"><button type="button" class="btn" id="xl">⬇️ Download Excel</button><button type="button" class="alt btn" id="cs">📋 Copy summary</button><button type="button" class="alt btn" id="cd">📋 Copy all rows</button></div>
+<div class="bar" id="gsBar" hidden>
+<button type="button" class="btn" id="gs">🔄 Refresh now</button>
+<a id="gsLink" href="https://docs.google.com/spreadsheets/d/1SxmuErj2ijnPgDb0HnIziPJ678vYKO29FxeDwolh9Ss/edit" target="_blank" rel="noopener" style="align-self:center">Open the Google Sheet</a>
+</div>
+<div id="gsMsg" class="hint" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<textarea id="repText" readonly aria-label="Text to copy manually"></textarea>
+<p class="hint">Follows the Month and Status filters. “Reorder” shows when stock is at or below the level, or below the open quantity. Foremen enter stock and levels.</p>
+</section>
+<footer>Requests are saved to the team’s Google Sheet.</footer>
+</main>
+
+<script>
+/* ===== Materials Request: storage, roles, statuses, reports ===== */
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null}
+function note(t){$('toast').textContent=t}
+function fail(){note('Could not save to the shared list. Check that you have edit access.')}
+var ST={pending:'⏳ Pending',ordered:'🛒 Ordered',issued:'📤 Issued',done:'✅ Done'};
+
+/* Collection: Google Apps Script API when a URL is set, otherwise this device's localStorage */
+var API=(window.MR_CONFIG&&window.MR_CONFIG.apiUrl)||ls('mr_api')||'';
+var BADAPI='';
+if(API&&!/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[^\/]+\/exec$/.test(API)){BADAPI=API;API='';ls('mr_api','')}
+var AUTH={sup:false,fore:false};
+function PASS(){try{return sessionStorage.getItem('mr_pc')||''}catch(e){return ''}}
+function call(body){return fetch(API,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){if(j&&j.error)throw new Error(j.error);return j})}
+function why(e){var m=(e&&e.message)||'';
+ if(e&&e.name==='SyntaxError')return 'The Web App sent back a web page instead of data. In Apps Script set \u201cWho has access\u201d to Anyone and deploy a new version.';
+ if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Cannot reach the Web App. Check the URL, your internet, and that access is set to Anyone.';
+ return 'The Web App reported: '+m}
+function fail(e){note(why(e))}
+function Col(name){
+  var c={items:{},known:{},mode:API?'shared':'local',cb:function(){}};
+  function persist(){ls('mr_'+name,JSON.stringify(c.items))}
+  c.load=function(a){c.items={};c.known={};a.forEach(function(o){c.items[o.id]=o;c.known[o.id]=1});c.cb()};
+  c.localInit=function(){try{c.items=JSON.parse(ls('mr_'+name)||'{}')}catch(e){c.items={}}c.cb()};
+  c.set=function(o){var isNew=!c.known[o.id];c.items[o.id]=o;c.cb();
+    if(!API){persist();return Promise.resolve()}
+    var body=name==='stock'?{action:'stock',pass:PASS(),item:o}:isNew?{action:'add',items:[o]}:{action:'update',pass:PASS(),item:o};
+    return call(body).then(function(){c.known[o.id]=1}).catch(fail)};
+  c.del=function(id){delete c.items[id];c.cb();if(!API){persist();return Promise.resolve()}return call({action:'delete',pass:PASS(),id:id}).catch(fail)};
+  c.list=function(){return Object.keys(c.items).map(function(k){return c.items[k]})};
+  return c;
+}
+var R=Col('requests'),K=Col('stock');
+function key(code){return String(code).toLowerCase().replace(/[^a-z0-9_-]/g,'_').slice(0,100)||'x'}
+
+var role='fore',fore=function(){return true},sup=function(){return false};
+var editId=null,armId=null,cur=[];
+function apply(){$('gsBar').hidden=false;$('conn').hidden=!!API}
+/* ----- supervisor monitor ----- */
+function mon(all){
+ var open=all.filter(function(r){return r.status==='pending'||r.status==='ordered'});
+ var urg=open.filter(function(r){return r.prio==='urgent'}).length,lt2=open.filter(function(r){return late(r)}).length;
+ $('mstats').innerHTML='<span class="chip">Total items: '+all.length+'</span><span class="chip">Open: '+open.length+'</span><span class="chip'+(urg?' warn':'')+'">🔴 Urgent open: '+urg+'</span><span class="chip'+(lt2?' warn':'')+'">⚠️ Overdue: '+lt2+'</span>';
+ var old=open.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).slice(0,10);
+ $('ov').innerHTML=old.map(function(r){var d=Math.floor((Date.now()-new Date(r.date).getTime())/864e5);
+  return'<tr class="'+(late(r)?'late':'')+'"><td>'+esc(r.wo)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.qty)+'</td><td>'+esc(r.by)+'</td><td>'+d+' d</td><td>'+(r.prio==='urgent'?'🔴 ':'')+esc(ST[r.status])+'</td></tr>'}).join('');
+ $('ovT').hidden=!old.length;$('ovE').hidden=!!old.length;
+ var m={};all.forEach(function(r){var k=r.by||'—';m[k]=m[k]||{n:0,o:0,d:0};m[k].n++;if(r.status==='pending'||r.status==='ordered')m[k].o++;if(r.status==='done')m[k].d++});
+ var ks=Object.keys(m).sort();
+ $('pp').innerHTML=ks.map(function(k){return'<tr><td>'+esc(k)+'</td><td>'+m[k].n+'</td><td>'+m[k].o+'</td><td>'+m[k].d+'</td></tr>'}).join('');
+ $('ppT').hidden=!ks.length}
+
+/* ----- helpers ----- */
+function fmtMonth(v){var p=String(v).split('-');return p.length<2?v:new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}
+function late(r){return(r.status==='pending'||r.status==='ordered')&&(Date.now()-new Date(r.date).getTime())/864e5>7}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
+function setDefaults(){$('date').value=today();$('by').value=ls('mr_by')||''}
+
+/* ----- repeating item rows ----- */
+var box=$('items'),n=0,justSubmitted=false;
+function itemRow(){var i=++n,d=document.createElement('div');d.className='item';
+ d.innerHTML='<div class="item-head"><strong class="tt">Item</strong><button type="button" class="rm">✖ Remove</button></div><div class="item-grid">'+
+ '<div class="field"><label for="c'+i+'">Needed Item Code <span class="req" aria-hidden="true">*</span></label><input id="c'+i+'" class="i-code" list="codes" autocomplete="off" aria-describedby="c'+i+'-e"><div class="error" id="c'+i+'-e"></div></div>'+
+ '<div class="field"><label for="q'+i+'">Quantity <span class="req" aria-hidden="true">*</span></label><input type="number" id="q'+i+'" class="i-qty" min="1" step="1" inputmode="numeric" aria-describedby="q'+i+'-e"><div class="error" id="q'+i+'-e"></div></div>'+
+ '<div class="field wide"><label for="d'+i+'">Description <span class="req" aria-hidden="true">*</span></label><textarea id="d'+i+'" class="i-desc" aria-describedby="d'+i+'-e"></textarea><div class="error" id="d'+i+'-e"></div></div></div>';
+ box.appendChild(d);number();return d}
+function number(){var a=box.querySelectorAll('.item');a.forEach(function(it,k){it.querySelector('.tt').textContent='Item '+(k+1);var b=it.querySelector('.rm');b.hidden=a.length<2;b.setAttribute('aria-label','Remove item '+(k+1))})}
+function resetItems(){box.innerHTML='';itemRow()}
+$('addItem').addEventListener('click',function(){itemRow().querySelector('.i-code').focus()});
+box.addEventListener('click',function(e){var b=e.target.closest('.rm');if(b){b.closest('.item').remove();number();$('addItem').focus()}});
+/* Code lookup: fill description from a known code */
+box.addEventListener('change',function(e){if(!e.target.classList.contains('i-code'))return;
+ var c=catalog()[key(e.target.value)],d=e.target.closest('.item').querySelector('.i-desc');if(c&&!d.value.trim())d.value=c});
+function catalog(){var m={};R.list().sort(function(a,b){return a.ts-b.ts}).forEach(function(r){m[key(r.code)]=r.desc});return m}
+/* WO lookup: reuse location/priority from earlier items on the same WO */
+$('wo').addEventListener('change',function(){var v=$('wo').value.trim().toLowerCase(),h=$('wo-h');
+ var f=R.list().filter(function(r){return String(r.wo).toLowerCase()===v}).sort(function(a,b){return b.ts-a.ts});
+ if(!v||!f.length){h.textContent='';return}
+ if(!$('loc').value.trim())$('loc').value=f[0].loc||'';if(!$('asset').value.trim())$('asset').value=f[0].asset||'';h.textContent='Found '+f.length+' earlier item'+(f.length>1?'s':'')+' for this WO.'});
+
+/* ----- validation + submit ----- */
+function chk(el,bad,msg){el.setAttribute('aria-invalid',bad?'true':'false');$(el.id+'-e').textContent=bad?msg:'';return bad}
+function validate(){var first=null;
+ function t(el,bad,msg){if(chk(el,bad,msg)&&!first)first=el}
+ ['by','sr','wo','date'].forEach(function(i){t($(i),!$(i).value.trim(),'This field is required.')});
+ box.querySelectorAll('.item').forEach(function(it){
+  t(it.querySelector('.i-code'),!it.querySelector('.i-code').value.trim(),'Enter the item code.');
+  t(it.querySelector('.i-desc'),!it.querySelector('.i-desc').value.trim(),'Describe the item.');
+  var q=it.querySelector('.i-qty');t(q,!(Number(q.value)>=1&&Number.isInteger(Number(q.value))),'Enter a quantity of 1 or more.')});
+ return first}
+$('form').addEventListener('submit',function(e){e.preventDefault();
+ var bad=validate();if(bad){bad.focus();return}
+ var t=Date.now(),b={sr:$('sr').value.trim(),wo:$('wo').value.trim(),by:$('by').value.trim(),loc:$('loc').value.trim(),asset:$('asset').value.trim(),prio:$('prio').value,date:$('date').value,month:$('date').value.slice(0,7),status:'pending'};
+ ls('mr_by',b.by);var its=box.querySelectorAll('.item');
+ its.forEach(function(it,k){var r=Object.assign({id:'r'+t.toString(36)+k+Math.random().toString(36).slice(2,5),ts:t+k,
+  code:it.querySelector('.i-code').value.trim(),desc:it.querySelector('.i-desc').value.trim(),qty:Number(it.querySelector('.i-qty').value)},b);R.set(r)});
+ var L=[].map.call(its,function(it,k){return(k+1)+'. '+it.querySelector('.i-code').value.trim()+' - '+it.querySelector('.i-desc').value.trim().replace(/\s+/g,' ')+' | Qty: '+it.querySelector('.i-qty').value});
+ var tx='Materials request'+(b.prio==='urgent'?' (URGENT)':'')+'\nWO: '+b.wo+' | SR: '+b.sr+'\nBy: '+b.by+(b.loc?'\nLocation: '+b.loc:'')+(b.asset?'\nAsset: '+b.asset:'')+'\nDate: '+b.date+'\n'+L.join('\n');
+ var c=$('confirm');c.innerHTML='✅ Request submitted: '+its.length+(its.length===1?' item':' items')+' for WO '+esc(b.wo)+', SR '+esc(b.sr)+'. <a href="https://wa.me/?text='+encodeURIComponent(tx)+'" target="_blank" rel="noopener">Share on WhatsApp</a>';
+ c.classList.add('show');c.focus();justSubmitted=true;$('form').reset();setDefaults();$('wo-h').textContent=''});
+$('form').addEventListener('reset',function(){ls('mr_draft','');if(!justSubmitted)$('confirm').classList.remove('show');justSubmitted=false;setTimeout(setDefaults,0);resetItems()});
+
+/* ----- filtering ----- */
+function filtered(){var m=$('fMonth').value,s=$('fStatus').value,q=$('fQ').value.trim().toLowerCase();
+ var a=R.list().filter(function(r){return(!q||[r.wo,r.sr,r.code,r.desc,r.loc,r.asset,r.by].join(' ').toLowerCase().indexOf(q)>=0)&&(!m||r.month===m)&&(!s||(s==='open'?(r.status==='pending'||r.status==='ordered'):r.status===s))});
+ return a.sort(function(x,y){var ux=(x.prio==='urgent'&&(x.status==='pending'||x.status==='ordered'))?1:0,uy=(y.prio==='urgent'&&(y.status==='pending'||y.status==='ordered'))?1:0;return uy-ux||y.ts-x.ts})}
+
+/* ----- summary by item code ----- */
+function summary(){var m={},o=[];
+ cur.forEach(function(r){var k=key(r.code);if(!m[k]){m[k]={k:k,code:r.code,desc:r.desc,tot:0,open:0,out:0};o.push(k)}
+  m[k].tot+=r.qty;if(r.status==='pending'||r.status==='ordered')m[k].open+=r.qty;else m[k].out+=r.qty});
+ return o.map(function(k){var a=m[k],s=K.items[k]||{},oh=(s.onhand===''||s.onhand==null)?null:+s.onhand,lv=(s.level===''||s.level==null)?0:+s.level;
+  a.oh=oh;a.lv=(s.level===''||s.level==null)?null:+s.level;a.flag=oh==null?'—':(oh<=lv||oh<a.open?'⚠️ Reorder':'OK');return a})}
+
+/* ----- render ----- */
+function render(){
+ apply();
+ $('mode').textContent=R.mode==='shared'?'🟢 Shared team list':'⚪ This device only';
+ var all=R.list(),cnt={pending:0,ordered:0,issued:0,done:0},lt=0;
+ all.forEach(function(r){if(cnt[r.status]!=null)cnt[r.status]++;if(late(r))lt++});
+ $('stats').innerHTML=Object.keys(ST).map(function(s){return'<span class="chip">'+ST[s]+': '+cnt[s]+'</span>'}).join('')+'<span class="chip'+(lt?' warn':'')+'">⚠️ Overdue (7+ days): '+lt+'</span>';
+ var ms=[];all.forEach(function(r){if(ms.indexOf(r.month)<0)ms.push(r.month)});ms.sort().reverse();
+ var cm=$('fMonth').value;$('fMonth').innerHTML='<option value="">All months</option>'+ms.map(function(m){return'<option value="'+esc(m)+'">'+esc(fmtMonth(m))+'</option>'}).join('');
+ $('fMonth').value=ms.indexOf(cm)>=0?cm:'';
+ var wo=[],dl2={};all.forEach(function(r){if(wo.indexOf(r.wo)<0)wo.push(r.wo)});
+ $('wos').innerHTML=wo.map(function(w){return'<option value="'+esc(w)+'">'}).join('');
+ var cat={};all.sort(function(a,b){return a.ts-b.ts}).forEach(function(r){cat[key(r.code)]=r});
+ $('codes').innerHTML=Object.keys(cat).map(function(k){return'<option value="'+esc(cat[k].code)+'">'+esc(cat[k].desc)+'</option>'}).join('');
+ quick(all);cur=filtered();
+ $('rows').innerHTML=cur.map(function(r){var e=editId===r.id,f=fore();
+  var st=f?'<select class="st" data-id="'+r.id+'" aria-label="Status for WO '+esc(r.wo)+' item '+esc(r.code)+'">'+Object.keys(ST).map(function(s){return'<option value="'+s+'"'+(s===r.status?' selected':'')+'>'+ST[s]+'</option>'}).join('')+'</select>':esc(ST[r.status]||r.status);
+  var ac=!f?'—':e?'<button class="sm" data-a="save" data-id="'+r.id+'">Save</button> <button class="sm" data-a="cancel">Cancel</button>':
+   '<button class="sm" data-a="edit" data-id="'+r.id+'">✏️ Edit</button> <button class="sm'+(armId===r.id?' arm':'')+'" data-a="del" data-id="'+r.id+'">'+(armId===r.id?'Sure?':'🗑 Delete')+'</button>';
+  var cells=e?'<td>'+esc(r.wo)+'</td><td>'+esc(r.sr)+'</td><td><input class="w" id="ec" value="'+esc(r.code)+'" aria-label="Item code"></td><td><input class="w" id="ed" value="'+esc(r.desc)+'" aria-label="Description"></td><td><input type="number" min="1" id="eq" value="'+esc(r.qty)+'" aria-label="Quantity" style="max-width:80px"></td><td><input class="w" id="el" value="'+esc(r.loc)+'" aria-label="Location"></td><td><input class="w" id="ea" value="'+esc(r.asset)+'" aria-label="Asset description"></td>'
+   :'<td>'+esc(r.wo)+'</td><td>'+esc(r.sr)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.desc)+'</td><td>'+esc(r.qty)+'</td><td>'+esc(r.loc)+'</td><td>'+esc(r.asset)+'</td>';
+  return'<tr class="'+(late(r)?'late':'')+'">'+cells+'<td>'+esc(r.by)+'</td><td>'+esc(r.date)+'</td><td>'+(r.prio==='urgent'?'<span class="urgent">🔴 Urgent</span>':'Normal')+'</td><td>'+st+'</td><td>'+ac+'</td></tr>'}).join('');
+ $('table').hidden=!cur.length;$('empty').hidden=!!cur.length;$('empty').textContent=all.length?'No requests match these filters.':'No requests yet.';
+ $('repTitle').textContent='Items requested – '+($('fMonth').value?fmtMonth($('fMonth').value):'all months');
+ var sm=summary(),f=fore();
+ $('repRows').innerHTML=sm.map(function(a){return'<tr><td>'+esc(a.code)+'</td><td>'+esc(a.desc)+'</td><td>'+a.tot+'</td><td>'+a.open+'</td><td>'+a.out+'</td><td>'+
+  (f?'<input type="number" min="0" data-k="'+a.k+'" data-f="onhand" data-c="'+esc(a.code)+'" value="'+(a.oh==null?'':a.oh)+'" aria-label="Stock on hand for '+esc(a.code)+'" style="max-width:90px">':(a.oh==null?'—':a.oh))+'</td><td>'+
+  (f?'<input type="number" min="0" data-k="'+a.k+'" data-f="level" data-c="'+esc(a.code)+'" value="'+(a.lv==null?'':a.lv)+'" aria-label="Reorder level for '+esc(a.code)+'" style="max-width:90px">':(a.lv==null?'—':a.lv))+'</td><td class="flag">'+a.flag+'</td></tr>'}).join('');
+ $('repTable').hidden=!sm.length;$('repEmpty').hidden=!!sm.length;mon(all);schedule();
+}
+R.cb=render;K.cb=render;
+$('fMonth').addEventListener('change',render);$('fQ').addEventListener('input',render);$('fStatus').addEventListener('change',render);
+
+/* ----- table actions (foreman only) ----- */
+$('rows').addEventListener('change',function(e){var t=e.target;if(t.classList.contains('st')&&fore()){var r=R.items[t.getAttribute('data-id')];if(r){r.status=t.value;R.set(r)}}});
+$('rows').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!fore())return;var a=b.getAttribute('data-a'),id=b.getAttribute('data-id');
+ if(a==='edit'){editId=id;armId=null;render()}
+ else if(a==='cancel'){editId=null;render()}
+ else if(a==='save'){var r=R.items[id],q=Number($('eq').value);if(!$('ec').value.trim()||!$('ed').value.trim()||!(q>=1)){note('Code, description and a quantity of 1 or more are required.');return}
+  r.code=$('ec').value.trim();r.desc=$('ed').value.trim();r.qty=q;r.loc=$('el').value.trim();r.asset=$('ea').value.trim();editId=null;R.set(r)}
+ else if(a==='del'){if(armId===id){armId=null;R.del(id)}else{armId=id;render();setTimeout(function(){if(armId===id){armId=null;render()}},4000)}}});
+$('repRows').addEventListener('change',function(e){var t=e.target,k=t.getAttribute('data-k');if(!k||!fore())return;
+ var s=K.items[k]||{id:k,code:t.getAttribute('data-c'),onhand:'',level:''};s[t.getAttribute('data-f')]=t.value;K.set(s)});
+
+/* ----- exports ----- */
+function detail(){return[['Month','Date','SR','WO','Item code','Description','Qty','Location','Asset description','Requested by','Priority','Status']].concat(cur.map(function(r){return[fmtMonth(r.month),r.date,r.sr,r.wo,r.code,String(r.desc).replace(/\s+/g,' '),r.qty,r.loc||'',r.asset||'',r.by||'',r.prio,ST[r.status]||r.status]}))}
+function summ(){return[['Item code','Description','Total qty','Open qty','Issued/Done qty','Stock on hand','Reorder level','Flag']].concat(summary().map(function(a){return[a.code,a.desc,a.tot,a.open,a.out,a.oh==null?'':a.oh,a.lv==null?'':a.lv,a.flag]}))}
+function tsv(a){return a.map(function(r){return r.join('\t')}).join('\n')}
+function copy(text){var b=$('repText');function fb(){b.value=text;b.style.display='block';b.focus();b.select();note('Select all and copy the text below (Ctrl+C).')}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){b.style.display='none';note('Copied. Paste it into Excel or Sheets.')},fb);else fb()}
+function guard(f){return function(){if(!cur.length){note('Nothing to export for this selection.');return}f()}}
+$('cs').addEventListener('click',guard(function(){copy(tsv(summ()))}));
+$('cd').addEventListener('click',guard(function(){copy(tsv(detail()))}));
+$('xl').addEventListener('click',guard(function(){
+ var name='materials-'+($('fMonth').value||'all-months'),data,fn;
+ if(window.XLSX){var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(detail()),'Requests');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summ()),'Item summary');data=XLSX.write(wb,{bookType:'xlsx',type:'array'});fn=name+'.xlsx'}
+ else{data='\ufeff'+detail().map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');fn=name+'.csv'}
+ var blob=new Blob([data],{type:fn.slice(-4)==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();note('Saved '+fn)}));
+
+/* ----- ease of use: frequent-item buttons and automatic draft ----- */
+function quick(all){var f={};all.forEach(function(r){var k=key(r.code);f[k]=f[k]||{c:r.code,n:0};f[k].n++});
+ var t=Object.keys(f).sort(function(a,b){return f[b].n-f[a].n}).slice(0,6);
+ $('quick').innerHTML=t.length?'<span class="hint" style="width:100%">Tap a frequent item to add it:</span>'+t.map(function(k){return'<button type="button" class="sm" data-c="'+esc(f[k].c)+'">+ '+esc(f[k].c)+'</button>'}).join(''):''}
+$('quick').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var c=b.getAttribute('data-c'),it=null;
+ box.querySelectorAll('.item').forEach(function(x){if(!it&&!x.querySelector('.i-code').value.trim())it=x});if(!it)it=itemRow();
+ it.querySelector('.i-code').value=c;it.querySelector('.i-desc').value=catalog()[key(c)]||'';it.querySelector('.i-qty').focus();draft()});
+function draft(){ls('mr_draft',JSON.stringify({sr:$('sr').value,wo:$('wo').value,loc:$('loc').value,asset:$('asset').value,prio:$('prio').value,
+ items:[].map.call(box.querySelectorAll('.item'),function(it){return{c:it.querySelector('.i-code').value,d:it.querySelector('.i-desc').value,q:it.querySelector('.i-qty').value}})}))}
+$('form').addEventListener('input',draft);
+function restore(){var d;try{d=JSON.parse(ls('mr_draft')||'null')}catch(e){d=null}
+ if(!d||!d.items||!d.items.length)return;
+ if(!(d.sr||d.wo||d.loc||d.asset||d.items.some(function(x){return x.c||x.d||x.q})))return;
+ $('sr').value=d.sr||'';$('wo').value=d.wo||'';$('loc').value=d.loc||'';$('asset').value=d.asset||'';$('prio').value=d.prio||'normal';
+ box.innerHTML='';d.items.forEach(function(x){var it=itemRow();it.querySelector('.i-code').value=x.c||'';it.querySelector('.i-desc').value=x.d||'';it.querySelector('.i-qty').value=x.q||''})}
+
+/* ----- Google Sheet connection ----- */
+function gmsg(t){$('gsMsg').textContent=t}
+function schedule(){}
+function refresh(){if(!API)return Promise.resolve();
+ return call({action:'list'}).then(function(j){R.load(j.requests||[]);K.load(j.stock||[]);AUTH=j.auth||AUTH;render()}).catch(function(e){gmsg(why(e))})}
+$('gs').addEventListener('click',function(){gmsg('Refreshing\u2026');refresh().then(function(){if(!/^(Cannot|The )/.test($('gsMsg').textContent))gmsg('Updated '+new Date().toLocaleTimeString()+'.')})});
+$('saveApi').addEventListener('click',function(){var v=$('apiUrl').value.trim();
+ if(!/^https:\/\/script\.google\.com\//.test(v)){$('connMsg').textContent='Paste the Web App URL that starts with https://script.google.com/';return}
+ ls('mr_api',v);location.reload()});
+
+/* ----- easy access: home-screen steps, copy link, QR, desktop install ----- */
+var LINK=location.href.split('#')[0],qrDone=false,deskApi=null;
+function stepsText(){var u=navigator.userAgent||'';
+ return(/iPhone|iPad|iPod/.test(u)?'iPhone or iPad: open the link in Safari, tap the Share button, then “Add to Home Screen” and “Add”.':
+  /Android/.test(u)?'Android: in Chrome tap the ⋮ menu, then “Add to Home screen” (or “Install app”) and “Add”.':
+  'Computer: in Chrome or Edge open the ⋮ menu, then “Save and share” and “Install page as app” (or “Create shortcut”). You can also bookmark it with Ctrl+D.')+' You sign in to Claude the first time you open it.'}
+var deferred=null;
+function deskState(){var b=$('dsk');b.hidden=!deferred;b.textContent='Install now'}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;$('instBtn').textContent='\ud83d\udcf2 Install app';deskState()});
+window.addEventListener('appinstalled',function(){deferred=null;$('instBtn').hidden=true;$('inst').hidden=true});
+if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)$('instBtn').hidden=true;
+function runInstall(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){deferred=null;$('instBtn').textContent='\ud83d\udcf2 Add to home screen';deskState()},function(){})}
+$('dsk').addEventListener('click',runInstall);
+$('instBtn').addEventListener('click',function(){
+ if(deferred){runInstall();return}
+ var p=$('inst');p.hidden=!p.hidden;if(p.hidden)return;
+ $('steps').textContent=stepsText();$('wa').href='https://wa.me/?text='+encodeURIComponent('Materials Request Form: '+LINK);
+ if(window.QRCode&&!qrDone){new QRCode($('qr'),{text:LINK,width:160,height:160,colorDark:'#000000',colorLight:'#ffffff'});qrDone=true}
+ deskState();if(p.scrollIntoView)p.scrollIntoView({block:'nearest'})});
+$('cp').addEventListener('click',function(){var m=$('imsg');function fb(){m.textContent='Copy this link: '+LINK}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LINK).then(function(){m.textContent='Link copied.'},fb);else fb()});
+$('icl').addEventListener('click',function(){$('inst').hidden=true;$('instBtn').focus()});
+
+/* ----- start ----- */
+setDefaults();resetItems();restore();
+if(BADAPI)$('connMsg').textContent='That is not a Web App URL, so it was ignored. It must start with https://script.google.com/macros/s/ and end with /exec (not the Google Sheet link).';
+if(API){render();refresh();
+ setInterval(function(){var a=document.activeElement;if(document.hidden||editId!=null||(a&&a.closest&&a.closest('#repRows')))return;refresh()},20000)}
+else{R.localInit();K.localInit()}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
